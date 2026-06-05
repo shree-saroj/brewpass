@@ -1,0 +1,21 @@
+{
+  "name": "BrewPass",
+  "short_name": "BrewPass",
+  "description": "Digital Loyalty for Coffee Shops",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e0a06",
+  "theme_color": "#e8a24b",
+  "icons": [
+    {
+      "src": "/final-logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/final-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

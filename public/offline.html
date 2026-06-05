@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrewPass — Offline</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0e0a06;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      color: #f5ede0;
+    }
+    .icon { font-size: 56px; margin-bottom: 20px; }
+    h1 { font-family: Georgia, serif; font-size: 24px; color: #e8a24b; margin-bottom: 10px; }
+    p { color: rgba(245,237,224,0.5); font-size: 15px; line-height: 1.7; max-width: 320px; }
+    .retry {
+      margin-top: 24px;
+      display: inline-block;
+      background: #e8a24b;
+      color: #0e0a06;
+      font-weight: 700;
+      padding: 12px 28px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="icon">☕</div>
+    <h1>You're offline</h1>
+    <p>Please check your internet connection and try again.</p>
+    <a class="retry" href="/">Try again</a>
+  </div>
+</body>
+</html>

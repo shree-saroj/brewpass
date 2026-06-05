@@ -1,0 +1,326 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Shop {
+  id            String         @id @default(cuid())
+  name          String
+  address       String?
+  phone         String?
+  facebook      String?
+  youtube       String?
+  tiktok        String?
+  instagram     String?
+  googleMaps    String?
+  googleMapsIframeLink String?
+  email         String         @unique
+  googleId      String?
+  password      String?
+  stampGoal     Int            @default(7)
+  reward        String         @default("1 free coffee")
+  qrCode        String?
+  plan          String         @default("free")
+  planExpiresAt DateTime?
+  active        Boolean        @default(true)
+  freeLimit     Int            @default(50)
+  stampLogo     String?
+  shopLogo      String?
+  themeColor    String?        @default("#e8a24b")
+  wifiName      String?
+  wifiPassword  String?
+  wifiType      String?        @default("WPA")
+  wifiHidden    Boolean        @default(false)
+  latitude      Float?
+  longitude     Float?
+  radiusMeters  Int            @default(150)
+  locationSet   Boolean        @default(false)
+  dynamicQrEnabled  Boolean    @default(false)
+  dynamicQrDeviceId String?
+  maxRequestTtl     Int        @default(5)  // Max time in minutes before unapproved requests are auto-removed
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  adminNotes String?   // internal notes, only visible in admin panel
+
+  customers         Customer[]
+  stamps            Stamp[]
+  stampRequests     StampRequest[]
+  menuItems         MenuItem[]
+  offers            Offer[]
+  waitlistItems     WaitlistItem[]
+  heartNotes        HeartNote[]
+  heartNoteReports  HeartNoteReport[]
+  loyaltyPrograms   LoyaltyProgram[]
+  programStamps     ProgramStamp[]
+  programRequests   ProgramStampRequest[]
+  pushSubscriptions PushSubscription[]
+}
+
+model CustomerAccount {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String
+  pin       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  walletEntries     CustomerWalletEntry[]
+  pushSubscriptions PushSubscription[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  permissions String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+model User {
+  id         String     @id @default(cuid())
+  username   String     @unique
+  password   String
+  roleId     String
+  role       Role       @relation(fields: [roleId], references: [id])
+  status     UserStatus @default(ACTIVE)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([username])
+}
+
+model Customer {
+  id            String         @id @default(cuid())
+  phone         String
+  name          String?
+  createdAt     DateTime       @default(now())
+  shopId        String
+  shop          Shop           @relation(fields: [shopId], references: [id])
+  stamps        Stamp[]
+  stampRequests StampRequest[]
+  programStamps   ProgramStamp[]
+  programRequests ProgramStampRequest[]
+
+  @@unique([phone, shopId])
+}
+
+model Stamp {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  redeemed    Boolean   @default(false)
+  redeemedAt  DateTime?
+  shopId      String
+  shop        Shop      @relation(fields: [shopId], references: [id])
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id])
+}
+
+model StampRequest {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  status      String    @default("pending")
+  resolvedAt  DateTime?
+  shopId      String
+  shop        Shop      @relation(fields: [shopId], references: [id])
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id])
+  phone       String
+  name        String?
+}
+
+model LoyaltyProgram {
+  id          String   @id @default(cuid())
+  shopId      String
+  shop        Shop     @relation(fields: [shopId], references: [id])
+  name        String
+  description String?
+  stampGoal   Int      @default(7)
+  reward      String   @default("1 free item")
+  stampLogo   String?  @default("☕")
+  themeColor  String?  @default("#e8a24b")
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  stamps        ProgramStamp[]
+  stampRequests ProgramStampRequest[]
+
+  @@index([shopId, active])
+}
+
+model ProgramStamp {
+  id         String         @id @default(cuid())
+  createdAt  DateTime       @default(now())
+  redeemed   Boolean        @default(false)
+  redeemedAt DateTime?
+  programId  String
+  program    LoyaltyProgram @relation(fields: [programId], references: [id])
+  shopId     String
+  shop       Shop           @relation(fields: [shopId], references: [id])
+  customerId String
+  customer   Customer       @relation(fields: [customerId], references: [id])
+
+  @@index([programId, customerId])
+  @@index([shopId])
+}
+
+model ProgramStampRequest {
+  id         String         @id @default(cuid())
+  createdAt  DateTime       @default(now())
+  status     String         @default("pending")
+  resolvedAt DateTime?
+  programId  String
+  program    LoyaltyProgram @relation(fields: [programId], references: [id])
+  shopId     String
+  shop       Shop           @relation(fields: [shopId], references: [id])
+  customerId String
+  customer   Customer       @relation(fields: [customerId], references: [id])
+  phone      String
+  name       String?
+
+  @@index([shopId, status])
+  @@index([programId])
+}
+
+model CustomerWalletEntry {
+  id        String          @id @default(cuid())
+  accountId String
+  account   CustomerAccount @relation(fields: [accountId], references: [id])
+  shopId    String
+  shopName  String
+  phone     String
+  lastVisit DateTime        @default(now())
+  createdAt DateTime        @default(now())
+
+  @@unique([accountId, shopId, phone])
+  @@index([accountId])
+}
+
+model PushSubscription {
+  id        String          @id @default(cuid())
+  endpoint  String          @unique
+  p256dh    String
+  auth      String
+  shopId    String?
+  shop      Shop?           @relation(fields: [shopId], references: [id])
+  accountId String?
+  account   CustomerAccount? @relation(fields: [accountId], references: [id])
+  createdAt DateTime        @default(now())
+
+  @@index([shopId])
+  @@index([accountId])
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  shopId      String
+  shop        Shop     @relation(fields: [shopId], references: [id])
+  name        String
+  description String?
+  price       Float
+  category    String   @default("Other")
+  available   Boolean  @default(true)
+  imageEmoji  String   @default("☕")
+  imageAssetId String?
+  imageAsset   MenuImageAsset? @relation(fields: [imageAssetId], references: [id], onDelete: SetNull)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model MenuImageAsset {
+  id            String      @id @default(cuid())
+  name          String
+  fileName      String      @unique
+  filePath      String      @unique
+  originalName   String?
+  mimeType      String
+  size          Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  menuItems     MenuItem[]
+}
+
+model Offer {
+  id          String    @id @default(cuid())
+  shopId      String
+  shop        Shop      @relation(fields: [shopId], references: [id])
+  title       String
+  description String?
+  emoji       String    @default("🎉")
+  link        String?
+  validUntil  DateTime?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+}
+
+model WaitlistItem {
+  id        String   @id @default(cuid())
+  contact   String
+  shopId    String?
+  shop      Shop?    @relation(fields: [shopId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model PlatformWaitlist {
+  id        String   @id @default(cuid())
+  contact   String   @unique
+  createdAt DateTime @default(now())
+}
+
+model HeartNote {
+  id             String    @id @default(cuid())
+  shopId         String
+  shop           Shop      @relation(fields: [shopId], references: [id])
+  authorPhone    String
+  authorName     String
+  noteText       String    @db.VarChar(280)
+  mood           String    @default("happy")
+  color          String    @default("#fef9c3")
+  status         String    @default("pending")
+  approvedAt     DateTime?
+  rejectedReason String?
+  expiresAt      DateTime
+  reportCount    Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  reports        HeartNoteReport[]
+
+  @@index([shopId, status])
+  @@index([authorPhone, shopId])
+}
+
+model HeartNoteReport {
+  id        String    @id @default(cuid())
+  noteId    String
+  note      HeartNote @relation(fields: [noteId], references: [id])
+  shopId    String
+  shop      Shop      @relation(fields: [shopId], references: [id])
+  reason    String
+  createdAt DateTime  @default(now())
+
+  @@index([noteId])
+}
+
+model Emoji {
+  id        String   @id @default(cuid())
+  character String   @unique
+  name      String?
+  category  String   @default("General")
+  createdAt DateTime @default(now())
+}

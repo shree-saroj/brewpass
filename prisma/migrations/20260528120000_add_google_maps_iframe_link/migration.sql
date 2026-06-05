@@ -1,0 +1,2 @@
+ALTER TABLE "Shop"
+ADD COLUMN IF NOT EXISTS "googleMapsIframeLink" TEXT;
